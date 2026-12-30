@@ -41,7 +41,8 @@ SECRET = {'身份证号': r'(?<!\d)\d{17}[\dXx](?!\d)', '手机号': r'(?<!\d)1[
 say('没有证件号、手机号和密钥', [k for k, v in SECRET.items() if any(re.search(v, x) for x in pages)])
 quoted = ''.join(squeeze(q['text']) for q in json.load(open(a.quotes, encoding='utf-8'))) if a.quotes else ''
 say('没有留下模板的占位文字', [m for m in sorted(set(re.findall('【[^】]*】?', text))) if m not in quoted])
-say('页码连续', [f'第 {i} 页' for i, x in enumerate(pages, 1) if not re.search(rf'·\s*{i}\s*·', x)])
+cover = not re.search(r'·\s*1\s*·', pages[0])   # 第一页没有页码，就是封面
+say('页码连续', [f'第 {i} 页' for i, x in enumerate(pages[cover:], 1) if not re.search(rf'·\s*{i}\s*·', x)])
 if a.quotes:
     if not a.chat:
         sys.exit('核对引用要同时给 --chat')

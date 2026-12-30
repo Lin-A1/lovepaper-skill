@@ -1,6 +1,6 @@
 ---
 name: lovepaper
-description: 把两个人的聊天记录（微信、QQ、Telegram 等的导出）做成一篇能打印、能送人的年度论文 PDF，含统计、图表、原文阅读和交付前检查。只要用户提到 LovePaper，或想把和伴侣、朋友、家人的聊天记录做成年度报告、纪念册、论文、礼物，或问「我们今年都聊了些什么」「帮我分析我和某人的聊天记录」，就用这个 skill，即使没有说「论文」两个字。修改、补充、重做已有的 LovePaper 时也要用，它能防止旧版的数字被漏掉。不用于工作群或客服记录的业务分析，也不用于只想导出聊天记录的情况。
+description: 把两个人的聊天记录（微信、QQ、Telegram 等的导出）做成一篇能打印、能送人的年度论文 PDF，带一张由聊天数据画成的期刊封面，含统计、图表、原文阅读和交付前检查。只要用户提到 LovePaper，或想把和伴侣、朋友、家人的聊天记录做成年度报告、纪念册、论文、礼物，或问「我们今年都聊了些什么」「帮我分析我和某人的聊天记录」，就用这个 skill，即使没有说「论文」两个字。修改、补充、重做已有的 LovePaper 时也要用，它能防止旧版的数字被漏掉。不用于工作群或客服记录的业务分析，也不用于只想导出聊天记录的情况。
 license: MIT
 compatibility: Python 3.9 以上，pymupdf，Chrome / Chromium / Edge 任意一个；jieba 可选，用来分词
 ---
@@ -81,15 +81,34 @@ python paper_template.py S stats.json 论文.html 已读.json
 
 文风、各节写什么和画图函数的用法见 `references/writing.md`。
 
-### 6. 排版，并看每一页
+### 6. 画封面
 
 ```
-python S/render.py 论文.html 论文.pdf --sheet 1 2 3 4 --sheet-out 拼图.png
+python S/cover.py --chat 聊天.json --year 2026 --names 甲,乙 --style 花 --title "论文标题" --sub "一句副标题" --out 封面.pdf
 ```
+
+封面的形状全部来自数据，所以每段关系画出来都不一样。四种画法按关系来选，拿不准就都画成 `.png` 让用户挑：
+
+| 画法 | 画面 | 适合 |
+|---|---|---|
+| `花` | 一次聊天是一根花蕊，颜色是当时的天色 | 恋人；聊天次数多 |
+| `星轨` | 一次聊天是一道弧，角度是钟点 | 有时差、异地；全天都在聊 |
+| `群山` | 一个月是一重山，山峰是话最多的几天 | 家人；次数不多也好看 |
+| `唱片` | 一整年刻成一圈圈沟槽 | 老朋友 |
+
+标题和论文一致，十个字以内最好看。封面上的三个数字会自动选，也可以用 `--fact 数字 说明` 写三次来指定；要和论文里的数字对得上，也不要选会让其中一方难堪的。封面第一眼就会被看到，画完先给用户看。
+
+### 7. 排版，并看每一页
+
+```
+python S/render.py 论文.html 论文.pdf --cover 封面.pdf --sheet 0 1 2 3 --sheet-out 拼图.png
+```
+
+第 0 页是封面，封面不占页码。
 
 脚本会指出空页、大块空白和落单的图注，但看不出难看。每次改完都打开拼图看：改一句话就可能多出一页。
 
-### 7. 检查
+### 8. 检查
 
 ```
 python S/check.py 论文.pdf --old 旧版/ --explained 说明.json --ban 不能出现的词.txt --chat 聊天.json --voices 语音.json --quotes 引用.json --section 我读到的两个人 讨论
@@ -97,7 +116,7 @@ python S/check.py 论文.pdf --old 旧版/ --explained 说明.json --ban 不能�
 
 全部通过才能交付。`不能出现的词.txt` 至少放两个人的真名、备注名、住址、学校和单位。最重要的几个数字，另外写几行代码从原始记录重新数一遍，不要用 `stats.py` 的函数，这样才查得出定义上的错。
 
-### 8. 交付
+### 9. 交付
 
 旧版移进 `旧版/`，外面只留一份成品。告诉用户：
 
@@ -126,6 +145,7 @@ python S/check.py 论文.pdf --old 旧版/ --explained 说明.json --ban 不能�
 | `references/data.md` | 导出、转换、语音转写 |
 | `references/stats.md` | 选统计项、解释数字之前 |
 | `references/writing.md` | 动笔之前 |
-| `scripts/` | `stats.py` 统计，`read.py` 阅读，`paperkit.py` 排版画图，`render.py` 出 PDF，`check.py` 检查，`sample_chat.py` 造假数据 |
+| `scripts/` | `stats.py` 统计，`read.py` 阅读，`paperkit.py` 排版画图，`cover.py` 画封面，`render.py` 出 PDF，`check.py` 检查，`sample_chat.py` 造假数据 |
 | `assets/paper_template.py` | 论文骨架 |
 | `examples/` | 用虚构数据写完的示例，`demo.pdf` 是成品 |
+| `docs/` | README 的配图，做论文时用不到 |
