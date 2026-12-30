@@ -1,7 +1,7 @@
 """示例论文：由 assets/paper_template.py 填写而成。人物虚构，数据来自 scripts/sample_chat.py。
 
   python scripts/sample_chat.py 试跑
-  python scripts/stats.py --chat 试跑/聊天.json --voices 试跑/语音.json --year 2026 --out 试跑/stats.json --names 小满,阿树
+  python scripts/stats.py --chat 试跑/聊天.json --voices 试跑/语音.json --year 2026 --out 试跑/stats.json --names "小满,阿树"
   python examples/demo_paper.py scripts 试跑/stats.json 试跑/论文.html
   python scripts/render.py 试跑/论文.html 试跑/论文.pdf
 """

@@ -42,7 +42,7 @@ compatibility: Python 3.9 以上，pymupdf，Chrome / Chromium / Edge 任意一�
 ### 2. 数全
 
 ```
-python S/stats.py --chat 聊天.json --voices 语音.json --year 2026 --out stats.json --names 甲,乙
+python S/stats.py --chat 聊天.json --voices 语音.json --year 2026 --out stats.json --names "甲,乙"
 ```
 
 指标的定义、还可以加数的项目和常见的误读在 `references/stats.md`。摘要末尾的两段决定后面怎么写：

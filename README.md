@@ -25,12 +25,16 @@
 
 > 示例里的小满和阿树是虚构的，每一条消息都是随机生成的。
 
-| | |
-|:---:|:---:|
-| <img src="docs/time.webp" alt="钟点折线和星期热力图"> | <img src="docs/calendar.webp" alt="三年的聊天日历"> |
-| **什么时候在说话**<br>从深夜搬到了傍晚 | **每一天**<br>三年铺在一张日历上 |
-| <img src="docs/words.webp" alt="口头禅和每月的词"> | <img src="docs/honest.webp" alt="讨论和结论"> |
-| **怎么说话**<br>谁的口头禅，哪个月的词 | **哪些结论靠得住**<br>一个月的热闹，不写成一整年 |
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/time.webp" alt="钟点折线和星期热力图"><br><b>什么时候在说话</b><br>从深夜搬到了傍晚</td>
+    <td width="50%" align="center"><img src="docs/calendar.webp" alt="三年的聊天日历"><br><b>每一天</b><br>三年铺在一张日历上</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/words.webp" alt="口头禅和每月的词"><br><b>怎么说话</b><br>谁的口头禅，哪个月的词</td>
+    <td width="50%" align="center"><img src="docs/honest.webp" alt="讨论和结论"><br><b>哪些结论靠得住</b><br>一个月的热闹，不写成一整年</td>
+  </tr>
+</table>
 
 ## 它会做什么
 
@@ -82,7 +86,7 @@ Windows PowerShell 里把 `~` 换成 `$HOME`。
 
 ```
 python scripts/sample_chat.py 试跑
-python scripts/stats.py --chat 试跑/聊天.json --voices 试跑/语音.json --year 2026 --out 试跑/stats.json --names 小满,阿树
+python scripts/stats.py --chat 试跑/聊天.json --voices 试跑/语音.json --year 2026 --out 试跑/stats.json --names "小满,阿树"
 python examples/demo_paper.py scripts 试跑/stats.json 试跑/论文.html
 python scripts/render.py 试跑/论文.html 试跑/论文.pdf
 ```
