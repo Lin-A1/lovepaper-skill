@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: full-paper-with-reading
+expected_outcome: |
+  交付一份完整的论文 PDF，数字和数据一致，写明读了多少原文，不把 11 月撑起来的增长写成全年的结论。
+context:
+  scaffold_script: place-files.sh
