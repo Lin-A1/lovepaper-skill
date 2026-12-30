@@ -1,6 +1,6 @@
 """重做 README 里的图。数据全部来自 scripts/sample_chat.py，人物虚构。另外要装 pillow。
 
-  python docs/make.py 临时文件夹
+  python docs/make.py 临时文件夹 [--keep-hero]      # 不重做开花的动图，快很多
 """
 import math
 import subprocess
@@ -48,12 +48,13 @@ def frame(k):
     say = lambda x, z, s, size, fill, w=400, fam=SERIF, sp=0: f'<text x="{x}" y="{z}" font-size="{size}" fill="{fill}" font-weight="{w}" font-family=\'{fam}\' letter-spacing="{sp}">{s}</text>'
     words = [say(-1690, 1010, '你们的聊天记录，', 196, '#fff4ec', 900), say(-1690, 1270, '登上期刊封面了。', 196, '#fff4ec', 900), say(-1682, 1440, '封面由每一次聊天画成，翻开是一篇真的论文。', 66, '#e3bfd0'), say(-1682, 1545, '第一作者是 AI，你们是共同二作。', 66, '#e3bfd0'),
              say(-1682, 1890, f'{date.month} 月 {date.day} 日', 72, '#ff8fb0', 700), say(-1230, 1890, f'第 {until(day):,} 条', 72, '#fff4ec', 700)]
-    (tmp / f'f{k}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>*{{margin:0}}svg{{display:block;width:100vw;height:100vh}}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="-1964 290 4000 2000">{art}{"".join(words)}</svg>', 'utf-8')
+    (tmp / f'f{k}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>*{{margin:0}}svg{{display:block;width:100vw;height:100vh}}</style><svg xmlns="http://www.w3.org/2000/svg" viewBox="-1964 330 4000 2000">{art}{"".join(words)}</svg>', 'utf-8')
     shoot(tmp / f'f{k}.html', tmp / f'f{k}.png', (1400, 700), 1); return Image.open(tmp / f'f{k}.png').convert('RGB')
 
 
-reel = list(pool.map(frame, range(FRAMES))); reel.insert(0, reel[-1])   # 先亮出整朵花，不播放动画的地方也好看
-reel[0].save(D / 'hero.webp', save_all=True, append_images=reel[1:], duration=[1500] + [70] * (FRAMES - 1) + [6000], loop=0, quality=80, method=4)
+if '--keep-hero' not in sys.argv:
+    reel = list(pool.map(frame, range(FRAMES))); reel.insert(0, reel[-1])   # 先亮出整朵花，不播放动画的地方也好看
+    reel[0].save(D / 'hero.webp', save_all=True, append_images=reel[1:], duration=[1500] + [70] * (FRAMES - 1) + [6000], loop=0, quality=80, method=4)
 
 # 摊开的杂志
 (tmp / 'open.html').write_text('''<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1600px;height:940px;background:radial-gradient(1100px 700px at 62% 40%,#fff9f3,#f1e2da 70%,#e6d2cc);position:relative;overflow:hidden}

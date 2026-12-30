@@ -53,10 +53,10 @@ SKY = [(0, '#6a5cff'), (5, '#8f7bff'), (7, '#ffb08a'), (12, '#ffe08a'), (17, '#f
 
 class Year:
     def __init__(self, rows, at, year):
-        talk = [(at(r.t), r) for r in rows if r.kind != 'system' and at(r.t).year == year]
+        dated = [(d, r) for d, r in ((at(r.t), r) for r in rows) if d.year == year]; talk = [(d, r) for d, r in dated if r.kind != 'system']
         assert talk, f'没有 {year} 年的记录'
         self.year, self.first = year, dt.date(year, 1, 1); self.n = (dt.date(year + 1, 1, 1) - self.first).days
-        self.total, self.mine = len(talk), sum(r.me for _, r in talk); self.day = [0] * self.n; self.hour = [0] * 24; self.week = [[0] * 168 for _ in range(53)]; self.chats = []
+        self.total = len(dated); self.day = [0] * self.n; self.hour = [0] * 24; self.week = [[0] * 168 for _ in range(53)]; self.chats = []
         prev = None
         for d, r in talk:
             i = (d.date() - self.first).days; self.day[i] += 1; self.hour[d.hour] += 1; self.week[(i + self.first.weekday()) // 7][d.weekday() * 24 + d.hour] += 1
@@ -70,7 +70,7 @@ class Year:
 # ---------- 四种画法，各返回 (背景与画面, 说明, 配色) ----------
 def flower(y, grown=lambda day: 1):
     """grown(第几天) 返回 0 到 1，做开花动画时用，平时都是 1。"""
-    cx, cy = 1050, 1290; o = ['<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="1050" cy="1290" r="1750"><stop offset="0" stop-color="#5a1c4a"/><stop offset=".38" stop-color="#2a1030"/><stop offset="1" stop-color="#0c0714"/></radialGradient>'
+    cx, cy = 1050, 1330; o = ['<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="1050" cy="1330" r="1750"><stop offset="0" stop-color="#5a1c4a"/><stop offset=".38" stop-color="#2a1030"/><stop offset="1" stop-color="#0c0714"/></radialGradient>'
                               '<radialGradient id="c"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".55"/><stop offset=".5" stop-color="#ff6f9f" stop-opacity=".18"/><stop offset="1" stop-color="#ff6f9f" stop-opacity="0"/></radialGradient></defs>',
                               f'<rect width="{W}" height="{H}" fill="url(#g)"/><circle cx="{cx}" cy="{cy}" r="620" fill="url(#c)"/><g style="mix-blend-mode:screen" fill="none" stroke-linecap="round">']
     for c in sorted(y.chats, key=lambda c: -c['n']):
@@ -104,7 +104,7 @@ def trail(y):
 
 def mountain(y):
     o = ['<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e4cf"/><stop offset=".3" stop-color="#fbd0b0"/><stop offset=".55" stop-color="#f6a98f"/></linearGradient>']; body = []
-    mean = sum(h * v for h, v in enumerate(y.hour)) / y.total + .5; v = smooth([float(x) for x in y.day[:y.last + 1]], 1.5); v += [v[-1]] * (y.n - len(v)); top = max(v); start = [(dt.date(y.year, m, 1) - y.first).days for m in range(1, 13)]; start += [max(y.last + 1, start[-1] + 1)]
+    mean = sum(h * v for h, v in enumerate(y.hour)) / sum(y.hour) + .5; v = smooth([float(x) for x in y.day[:y.last + 1]], 1.5); v += [v[-1]] * (y.n - len(v)); top = max(v); start = [(dt.date(y.year, m, 1) - y.first).days for m in range(1, 13)]; start += [max(y.last + 1, start[-1] + 1)]
     fine = lambda x: v[min(int(x), y.n - 1)] + (v[min(int(x) + 1, y.n - 1)] - v[min(int(x), y.n - 1)]) * (x - int(x))
     for m in range(12):
         t = m / 11; col = ramp([(0, '#f2b7a2'), (.35, '#d9788a'), (.7, '#7d3f6d'), (1, '#24163a')], t); base = 1240 + 1060 * t ** 1.05; amp = 300 + 240 * t; lo, hi = start[m], start[m + 1]
@@ -116,7 +116,7 @@ def mountain(y):
 
 
 def vinyl(y):
-    cx, cy = 1050, 1395; R1, R0 = 800, 325; o = [f'<rect width="{W}" height="{H}" fill="#f4b52e"/><circle cx="{cx + 26}" cy="{cy + 40}" r="{R1 + 30}" fill="#c9861a" opacity=".55"/><circle cx="{cx}" cy="{cy}" r="{R1 + 30}" fill="#15110f"/>']
+    cx, cy = 1050, 1425; R1, R0 = 775, 320; o = [f'<rect width="{W}" height="{H}" fill="#f4b52e"/><circle cx="{cx + 26}" cy="{cy + 40}" r="{R1 + 30}" fill="#c9861a" opacity=".55"/><circle cx="{cx}" cy="{cy}" r="{R1 + 30}" fill="#15110f"/>']
     for a, u in ((a, u) for a in (-.95, 2.19) for u in (.1, .17, .24, .31, .38)):
         p, q = polar(cx, cy, R1 + 24, a - u), polar(cx, cy, R1 + 24, a + u); o.append(f'<path d="M{cx} {cy}L{p[0]:.0f} {p[1]:.0f}A{R1 + 24} {R1 + 24} 0 0 1 {q[0]:.0f} {q[1]:.0f}Z" fill="#fff" opacity=".022"/>')
     flat = [v for w in y.week for v in w]; used = [i for i, w in enumerate(y.week) if any(w)]; lo, hi = used[0], used[-1]; v = smooth(flat[lo * 168:(hi + 1) * 168], 2.2); top = sorted(v)[int(len(v) * .995)]; step = (R1 - R0) / (hi - lo + 1); seg = []
@@ -138,8 +138,8 @@ def T(x, y, s, size, fill, w=400, at='start', fam=SERIF, sp=0):
 
 def draw(y, a, b, style, title, sub, facts):
     art, note, c = STYLES[style](y); say = lambda s: s.replace('{A}', esc(a)).replace('{B}', esc(b)); k = 1860 / MAST; wide = sum(1 if ch > '\u2000' else .55 for ch in title); size = min(236, 1860 / wide); left = 120 - size * .45 * (title[0] in '「《“（')
-    o = [say(art), f'<g transform="translate(116 452) scale({k:.4f})"><path d="{LOVE}" fill="{c.get("love", c["accent"])}"/><path d="{PAPER}" fill="{c.get("mast", c["fg"])}"/></g>']
-    top = c.get('mast', c['fg']); o += [T(120, 540, f'{y.year} 年刊', 38, top, 700, sp=6), T(1050, 540, '只为两个人出版', 38, top, 400, 'middle', sp=6), T(1980, 540, '非卖品', 38, top, 700, 'end', sp=6)]
+    o = [say(art), f'<g transform="translate(116 520) scale({k:.4f})"><path d="{LOVE}" fill="{c.get("love", c["accent"])}"/><path d="{PAPER}" fill="{c.get("mast", c["fg"])}"/></g>']
+    top = c.get('mast', c['fg']); o += [T(120, 170, f'{y.year} 年刊', 38, top, 700, sp=6), T(1050, 170, '只为两个人出版', 38, top, 400, 'middle', sp=6), T(1980, 170, '非卖品', 38, top, 700, 'end', sp=6)]
     o += [T(f'{left:.0f}', 2470, esc(title), f'{size:.0f}', c['fg'], 900), T(124, 2560, esc(sub), 46, c['soft'], 400, sp=1), f'<rect x="120" y="2610" width="1860" height="3" fill="{c["fg"]}" opacity=".35"/>']
     for i, (n, s) in enumerate(facts[:3]):
         o += [T(120 + i * 470, 2725, esc(n), 92, c['accent'], 900), T(122 + i * 470, 2785, esc(s), 34, c['fg'])]
