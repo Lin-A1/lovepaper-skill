@@ -1,8 +1,18 @@
 __pycache__/
 *.pyc
+
+# 聊天数据和成品不要提交
+*.json
+*.jsonl
+*.txt
+*.csv
+*.tsv
+*.xlsx
+*.html
+*.db
 *.pdf
 *.png
-*.html
-*.json
 已读/
 旧版/
+试跑/
+!examples/demo.pdf

@@ -19,6 +19,8 @@ for _s in (sys.stdout, sys.stderr):
 p = argparse.ArgumentParser()
 p.add_argument('html'); p.add_argument('pdf'); p.add_argument('--pages'); p.add_argument('--sheet', nargs='*', type=int); p.add_argument('--sheet-out', default='sheet.png')
 a = p.parse_args()
+if not os.path.exists(a.html):
+    sys.exit(f'没有找到 {a.html}，先生成论文的网页文件')
 WIN = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
 exe = os.environ.get('CHROME') or next(filter(None, map(shutil.which, ('chromium', 'chromium-browser', 'google-chrome', 'chrome', 'msedge'))), None) or next((w for w in WIN if os.path.exists(w)), None)
 if not exe:
@@ -40,6 +42,7 @@ for i, page in enumerate(d, 1):
     print(f'{i:>3}  内容到 {low / H * 297:.0f} mm  {"；".join(warn)}')
     if a.pages:
         Path(a.pages).mkdir(parents=True, exist_ok=True); page.get_pixmap(dpi=110).save(str(Path(a.pages) / f'{i:02}.png'))
+a.sheet = [n for n in a.sheet or [] if 1 <= n <= len(d)]
 if a.sheet:
     w, h = d[0].rect.width, d[0].rect.height; s = pymupdf.open(); q = s.new_page(width=w * len(a.sheet), height=h)
     for k, n in enumerate(a.sheet):

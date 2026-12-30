@@ -147,11 +147,16 @@ FONT = dict(serif='"Liberation Serif","Times New Roman","Noto Serif CJK SC","Son
 
 
 def _spaced(doc):
+    """人名两边的空格：英文名挨着汉字要空，中文名不空，挨着数字和字母都空。"""
     def f(m):
-        n, l, r = m[1], doc[m.start() - 1:m.start()], doc[m.end():m.end() + 1]
-        gap = lambda c: ' ' if c and (c.isascii() and c.isalnum() or n.isascii() and '一' <= c <= '鿿') else ''
-        return gap(l) + n + gap(r)
-    return re.sub(' ?([^]+) ?', f, doc)
+        n = m[2]
+
+        def gap(c, had):
+            if '\u4e00' <= c <= '\u9fff':
+                return ' ' if n.isascii() else ''
+            return ' ' if c.isascii() and (c.isalnum() or had) else ''
+        return gap(doc[m.start() - 1:m.start()], m[1]) + n + gap(doc[m.end():m.end() + 1], m[3])
+    return re.sub('( ?)\ue000([^\ue001]+)\ue001( ?)', f, doc)
 
 
 class Paper:
